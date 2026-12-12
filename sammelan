@@ -1,1 +1,308 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>यादव समाज सामूहिक विवाह सम्मेलन</title>
+<style>
+:root{--orange:#b45309;--dark:#292524;--muted:#78716c;--bg:#fffaf3;--line:#eadfd2;--green:#15803d}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,"Noto Sans Devanagari",sans-serif;background:var(--bg);color:var(--dark)}
+header{background:linear-gradient(120deg,#7c2d12,#c2410c);color:white;padding:26px 16px;text-align:center}
+header h1{font-size:clamp(22px,4vw,34px);margin:0 0 8px}
+header p{margin:0;opacity:.9}
+main{max-width:1000px;margin:22px auto;padding:0 14px}
+.card{background:white;border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:18px;box-shadow:0 5px 18px #00000008}
+.hidden{display:none!important}
+h2{font-size:21px;margin:0 0 16px;color:#7c2d12}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.stat{background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:16px;text-align:center}
+.stat b{display:block;font-size:28px;color:#9a3412}
+.stat span{font-size:14px;color:var(--muted)}
+.opgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.op{border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.op strong{font-size:14px}
+.counts{white-space:nowrap;font-size:13px;color:#57534e}
+input,select{width:100%;padding:12px;border:1px solid #d6c8b8;border-radius:9px;font:inherit;margin:6px 0 13px;background:white}
+label{font-size:14px;font-weight:650}
+button{border:0;border-radius:9px;padding:12px 17px;font:inherit;font-weight:700;cursor:pointer;background:#9a3412;color:white}
+button.secondary{background:#57534e}
+button.light{background:#ffedd5;color:#9a3412}
+.actions{display:flex;gap:9px;flex-wrap:wrap}
+.formgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:0 14px}
+.full{grid-column:1/-1}
+.msg{margin:12px 0;padding:11px;border-radius:9px;background:#f0fdf4;color:#166534}
+.error{background:#fef2f2;color:#b91c1c}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:15px}
+.tabs button{flex:1;min-width:130px}
+.tablewrap{overflow:auto}
+table{border-collapse:collapse;width:100%;min-width:650px}
+th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}
+th{background:#fff7ed}
+.welcome{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.small{color:var(--muted);font-size:13px}
+footer{text-align:center;color:var(--muted);padding:20px;font-size:13px}
+@media(max-width:600px){
+.stats{grid-template-columns:1fr 1fr}
+.formgrid{grid-template-columns:1fr}
+.full{grid-column:auto}
+.card{padding:15px}
+.stat b{font-size:24px}
+}
+</style>
+</head>
+<body>
 
+<header>
+<h1>यादव समाज सामूहिक विवाह सम्मेलन</h1>
+<p>पंजीयन एवं सम्मेलन प्रबंधन प्रणाली</p>
+</header>
+
+<main>
+<section id="publicSection" class="card">
+<h2>सम्मेलन पंजीयन डैशबोर्ड</h2>
+<div class="stats">
+<div class="stat"><b id="totalG">0</b><span>कुल वर पंजीयन</span></div>
+<div class="stat"><b id="totalB">0</b><span>कुल वधू पंजीयन</span></div>
+<div class="stat"><b id="totalAll">0</b><span>कुल पंजीयन</span></div>
+</div>
+<h2 style="margin-top:22px">ऑपरेटरवार पंजीयन</h2>
+<div id="operatorList" class="opgrid">
+<p>डैशबोर्ड लोड हो रहा है...</p>
+</div>
+</section>
+
+<section id="loginSection" class="card">
+<h2>ऑपरेटर लॉगिन</h2>
+<form id="loginForm">
+<label>मोबाइल नंबर (Login ID)</label>
+<input id="loginMobile" inputmode="numeric" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर" required>
+<label>3 अंकों का पासवर्ड</label>
+<input id="loginPin" inputmode="numeric" maxlength="3" type="password" placeholder="तीन अंकों का PIN" required>
+<button type="submit">लॉगिन करें</button>
+</form>
+<div id="loginMsg"></div>
+</section>
+
+<section id="panel" class="card hidden">
+<div class="welcome">
+<div>
+<strong id="operatorName"></strong>
+<div class="small">ऑपरेटर पैनल</div>
+</div>
+<button class="secondary" onclick="doLogout()">लॉगआउट</button>
+</div>
+
+<div class="stats" style="margin:18px 0">
+<div class="stat"><b id="myG">0</b><span>मेरे वर पंजीयन</span></div>
+<div class="stat"><b id="myB">0</b><span>मेरे वधू पंजीयन</span></div>
+<div class="stat"><b id="myAll">0</b><span>मेरे कुल पंजीयन</span></div>
+</div>
+
+<div class="tabs">
+<button onclick="showForm('Groom')">वर पंजीयन</button>
+<button onclick="showForm('Bride')">वधू पंजीयन</button>
+<button class="light" onclick="loadEntries('Groom')">वर सूची</button>
+<button class="light" onclick="loadEntries('Bride')">वधू सूची</button>
+</div>
+
+<div id="entryArea" class="hidden">
+<h2 id="formTitle">पंजीयन फॉर्म</h2>
+<form id="entryForm">
+<div class="formgrid">
+<div><label>नाम *</label><input name="name" required></div>
+<div><label>पिता का नाम *</label><input name="father" required></div>
+<div><label>दादाजी का नाम *</label><input name="grandfather" required></div>
+<div><label>गोत्र *</label><input name="gotra" required></div>
+<div><label>गांव *</label><input name="village" required></div>
+<div><label>मोबाइल नंबर *</label><input name="mobile" inputmode="numeric" maxlength="10" required></div>
+</div>
+<button type="submit">सुरक्षित करें</button>
+</form>
+<div id="saveMsg"></div>
+</div>
+
+<div id="entriesArea" class="hidden">
+<h2 id="entriesTitle">मेरी पंजीयन सूची</h2>
+<div class="tablewrap">
+<table>
+<thead>
+<tr>
+<th>क्रमांक</th><th>नाम</th><th>पिता</th><th>दादाजी</th>
+<th>गोत्र</th><th>गांव</th><th>मोबाइल</th><th>दिनांक</th>
+</tr>
+</thead>
+<tbody id="entriesBody"></tbody>
+</table>
+</div>
+</div>
+</section>
+</main>
+
+<footer>यादव समाज सामूहिक विवाह सम्मेलन</footer>
+
+<script>
+const API_URL='https://script.google.com/macros/s/AKfycbzTm3wK5Qqg3ahlQLdzoU505xjmqzoOWbpGlAAItLgtG0TrUDgrZNSA6sjRfLjOHTabNg/exec';
+
+let token='',currentType='Groom';
+
+async function api(action,data={}){
+ const res=await fetch(API_URL,{
+  method:'POST',
+  headers:{'Content-Type':'text/plain;charset=utf-8'},
+  body:JSON.stringify({action,...data})
+ });
+ return await res.json();
+}
+
+function msg(id,text,error=false){
+ const el=document.getElementById(id);
+ el.className='msg'+(error?' error':'');
+ el.textContent=text;
+}
+
+async function loadPublic(){
+ try{
+  const r=await api('publicDashboard');
+  if(!r.success)throw Error(r.message||'डैशबोर्ड उपलब्ध नहीं');
+
+  document.getElementById('totalG').textContent=r.totalGroom||0;
+  document.getElementById('totalB').textContent=r.totalBride||0;
+  document.getElementById('totalAll').textContent=r.total||0;
+
+  document.getElementById('operatorList').innerHTML=
+   (r.operators||[]).map(o=>
+    `<div class="op"><strong>${esc(o.name)}</strong>
+    <span class="counts">वर ${o.groom} | वधू ${o.bride} | कुल ${o.total}</span></div>`
+   ).join('')||'<p>अभी कोई पंजीयन नहीं है।</p>';
+
+ }catch(e){
+  document.getElementById('operatorList').textContent='डैशबोर्ड लोड नहीं हुआ: '+e.message;
+ }
+}
+
+function esc(s){
+ return String(s??'').replace(/[&<>"']/g,c=>({
+ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+ }[c]));
+}
+
+document.getElementById('loginForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const b=e.submitter;
+ b.disabled=true;
+ b.textContent='लॉगिन हो रहा है...';
+
+ try{
+  const r=await api('login',{
+   mobile:document.getElementById('loginMobile').value.trim(),
+   password:document.getElementById('loginPin').value.trim()
+  });
+
+  if(!r.success)throw Error(r.message||'लॉगिन असफल');
+
+  token=r.token;
+  document.getElementById('operatorName').textContent=r.name;
+  document.getElementById('loginSection').classList.add('hidden');
+  document.getElementById('panel').classList.remove('hidden');
+  await loadMyDashboard();
+
+ }catch(err){
+  msg('loginMsg',err.message,true);
+ }finally{
+  b.disabled=false;
+  b.textContent='लॉगिन करें';
+ }
+});
+
+async function loadMyDashboard(){
+ const r=await api('myDashboard',{token});
+ if(!r.success){doLogout();return}
+ document.getElementById('myG').textContent=r.groom;
+ document.getElementById('myB').textContent=r.bride;
+ document.getElementById('myAll').textContent=r.total;
+}
+
+function showForm(type){
+ currentType=type;
+ document.getElementById('entriesArea').classList.add('hidden');
+ document.getElementById('entryArea').classList.remove('hidden');
+ document.getElementById('formTitle').textContent=
+  type==='Groom'?'वर पंजीयन फॉर्म':'वधू पंजीयन फॉर्म';
+ document.getElementById('entryForm').reset();
+ document.getElementById('saveMsg').textContent='';
+}
+
+document.getElementById('entryForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const b=e.submitter;
+ b.disabled=true;
+ b.textContent='सुरक्षित हो रहा है...';
+
+ const data=Object.fromEntries(new FormData(e.target).entries());
+
+ try{
+  const r=await api(currentType==='Groom'?'saveGroom':'saveBride',{token,data});
+  if(!r.success)throw Error(r.message||'सेव नहीं हुआ');
+
+  msg('saveMsg','✓ '+r.message+' पंजीयन ID: '+r.registrationID);
+  e.target.reset();
+  await loadMyDashboard();
+  loadPublic();
+
+ }catch(err){
+  msg('saveMsg',err.message,true);
+ }finally{
+  b.disabled=false;
+  b.textContent='सुरक्षित करें';
+ }
+});
+
+async function loadEntries(type){
+ currentType=type;
+ document.getElementById('entryArea').classList.add('hidden');
+ document.getElementById('entriesArea').classList.remove('hidden');
+ document.getElementById('entriesTitle').textContent=
+  type==='Groom'?'मेरे वर पंजीयन':'मेरे वधू पंजीयन';
+
+ const body=document.getElementById('entriesBody');
+ body.innerHTML='<tr><td colspan="8">लोड हो रहा है...</td></tr>';
+
+ try{
+  const r=await api('myEntries',{token,type});
+  if(!r.success)throw Error(r.message);
+
+  body.innerHTML=(r.data||[]).map(x=>
+   `<tr>
+    <td>${esc(x.registrationID)}</td>
+    <td>${esc(x.name)}</td>
+    <td>${esc(x.father)}</td>
+    <td>${esc(x.grandfather)}</td>
+    <td>${esc(x.gotra)}</td>
+    <td>${esc(x.village)}</td>
+    <td>${esc(x.mobile)}</td>
+    <td>${esc(x.date)}</td>
+   </tr>`
+  ).join('')||'<tr><td colspan="8">कोई एंट्री नहीं मिली।</td></tr>';
+
+ }catch(e){
+  body.innerHTML=`<tr><td colspan="8">${esc(e.message)}</td></tr>`;
+ }
+}
+
+async function doLogout(){
+ if(token){
+  try{await api('logout',{token})}catch(e){}
+ }
+ token='';
+ document.getElementById('panel').classList.add('hidden');
+ document.getElementById('loginSection').classList.remove('hidden');
+ document.getElementById('entryArea').classList.add('hidden');
+ document.getElementById('entriesArea').classList.add('hidden');
+ document.getElementById('loginForm').reset();
+}
+
+loadPublic();
+</script>
+</body>
+</html>
